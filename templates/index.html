@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Data Redundancy Removal System - Production Cloud Computing Application for Record Validation and Redundancy Detection">
+    <title>Data Redundancy Removal System | Cloud Enterprise Dashboard</title>
+    
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Main Application Shell -->
+    <div class="app-container">
+        
+        <!-- Header Navbar -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>Data Redundancy Removal System</h1>
+                    <p class="brand-subtitle">Cloud Data Validation & Redundancy Detection Engine</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button id="btnViewLogs" class="btn btn-secondary">
+                    <i class="fa-solid fa-list-check"></i> Audit Logs
+                </button>
+                <div class="status-indicator online" title="System Operational">
+                    <span class="status-dot"></span>
+                    <span class="status-text" id="systemStatusText">DB Online</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Layout -->
+        <main class="dashboard-content">
+            
+            <!-- Dashboard Statistics Cards Grid -->
+            <section class="stats-grid" aria-label="Dashboard Metrics">
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Records</span>
+                        <h2 class="stat-value" id="statTotalRecords">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-green">
+                        <i class="fa-solid fa-shield-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Unique Records</span>
+                        <h2 class="stat-value" id="statUniqueRecords">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-red">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Duplicates Prevented</span>
+                        <h2 class="stat-value" id="statPrevented">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-orange">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Possible Duplicates</span>
+                        <h2 class="stat-value" id="statPossibleDups">0</h2>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Input Form & Table Split Grid -->
+            <div class="workspace-grid">
+                
+                <!-- Left: Record Input & Validation Panel -->
+                <section class="panel form-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-user-plus"></i> Add New Record</h2>
+                        <span class="badge badge-info">Validation Active</span>
+                    </div>
+
+                    <form id="recordForm" class="record-form" novalidate>
+                        <!-- Name Field -->
+                        <div class="form-group">
+                            <label for="inputName">Full Name <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-user input-icon"></i>
+                                <input type="text" id="inputName" name="name" placeholder="e.g. Sara Ahmed" required minlength="3">
+                            </div>
+                            <span class="form-error" id="errorName"></span>
+                        </div>
+
+                        <!-- Email Field -->
+                        <div class="form-group">
+                            <label for="inputEmail">Email Address <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-envelope input-icon"></i>
+                                <input type="email" id="inputEmail" name="email" placeholder="e.g. sara@gmail.com" required>
+                            </div>
+                            <span class="form-error" id="errorEmail"></span>
+                        </div>
+
+                        <!-- Department Field -->
+                        <div class="form-group">
+                            <label for="inputDepartment">Department <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-building input-icon"></i>
+                                <input type="text" id="inputDepartment" name="department" placeholder="e.g. IT, HR, Engineering" required>
+                            </div>
+                            <span class="form-error" id="errorDepartment"></span>
+                        </div>
+
+                        <!-- Classification Preview Banner -->
+                        <div id="previewBox" class="preview-box hidden">
+                            <div class="preview-header">
+                                <i id="previewIcon" class="fa-solid fa-circle-info"></i>
+                                <span id="previewTitle">Classification Preview</span>
+                            </div>
+                            <p id="previewText" class="preview-body"></p>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <button type="button" id="btnResetForm" class="btn btn-secondary">
+                                <i class="fa-solid fa-rotate-left"></i> Clear
+                            </button>
+                            <button type="submit" id="btnSubmitRecord" class="btn btn-primary">
+                                <i class="fa-solid fa-paper-plane"></i> Submit & Verify
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Right: Records Table & Filter Panel -->
+                <section class="panel table-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-table-list"></i> Database Records</h2>
+                        
+                        <!-- Search & Filter Controls -->
+                        <div class="table-controls">
+                            <div class="search-wrapper">
+                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                <input type="text" id="searchInput" placeholder="Search by Name, Email, Dept...">
+                                <button type="button" id="btnClearSearch" class="btn-icon hidden" title="Clear Search">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            
+                            <select id="perPageSelect" class="select-input" title="Records Per Page">
+                                <option value="5">5 per page</option>
+                                <option value="10" selected>10 per page</option>
+                                <option value="25">25 per page</option>
+                                <option value="50">50 per page</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Records Table Container -->
+                    <div class="table-responsive">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Created At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recordsTableBody">
+                                <!-- Dynamic Rows Injected by JS -->
+                                <tr class="table-loading">
+                                    <td colspan="7">
+                                        <div class="spinner-container">
+                                            <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                            <span>Loading records...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination Footer -->
+                    <div class="table-footer">
+                        <div class="pagination-info" id="paginationInfo">
+                            Showing 0 of 0 records
+                        </div>
+                        
+                        <div class="pagination-controls">
+                            <button id="btnPrevPage" class="btn btn-sm btn-secondary" disabled>
+                                <i class="fa-solid fa-chevron-left"></i> Previous
+                            </button>
+                            <span class="page-indicator" id="pageIndicator">Page 1 of 1</span>
+                            <button id="btnNextPage" class="btn btn-sm btn-secondary" disabled>
+                                Next <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal 1: Possible Duplicate Warning Confirmation Dialog -->
+    <div id="duplicateModal" class="modal-backdrop hidden">
+        <div class="modal-card modal-warning">
+            <div class="modal-header">
+                <div class="modal-icon icon-orange">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3>Possible Duplicate Detected</h3>
+                    <p class="modal-subtitle">False Positive Candidate Warning</p>
+                </div>
+                <button class="modal-close closeModalBtn">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="dupModalReason">The record you are submitting is very similar to an existing entry.</span>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comp-card new-card">
+                        <h4><i class="fa-solid fa-file-import"></i> Incoming Record</h4>
+                        <div class="comp-field"><strong>Name:</strong> <span id="dupIncomingName">-</span></div>
+                        <div class="comp-field"><strong>Email:</strong> <span id="dupIncomingEmail">-</span></div>
+                        <div class="comp-field"><strong>Department:</strong> <span id="dupIncomingDept">-</span></div>
+                    </div>
+
+                    <div class="comp-divider">
+                        <i class="fa-solid fa-arrows-left-right"></i>
+                        <span id="dupSimilarityBadge" class="badge badge-warning">Confidence: 85%</span>
+                    </div>
+
+                    <div class="comp-card existing-card">
+                        <h4><i class="fa-solid fa-database"></i> Existing Candidate</h4>
+                        <div class="comp-field"><strong>ID:</strong> <span id="dupExistingId">-</span></div>
+                        <div class="comp-field"><strong>Name:</strong> <span id="dupExistingName">-</span></div>
+                        <div class="comp-field"><strong>Email:</strong> <span id="dupExistingEmail">-</span></div>
+                        <div class="comp-field"><strong>Department:</strong> <span id="dupExistingDept">-</span></div>
+                    </div>
+                </div>
+
+                <div class="explainability-box" style="margin-top: 16px; padding: 12px; background: rgba(15, 23, 42, 0.5); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                    <h4 style="font-size: 0.85rem; color: var(--accent-blue); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-lightbulb"></i> Explainable Signals & Reasons
+                    </h4>
+                    <ul id="dupReasonsList" style="padding-left: 20px; font-size: 0.8rem; color: var(--text-secondary);">
+                        <!-- Injected by JS -->
+                    </ul>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="btnCancelDup" class="btn btn-secondary closeModalBtn">
+                    <i class="fa-solid fa-xmark"></i> Cancel Insertion
+                </button>
+                <button id="btnForceSave" class="btn btn-warning">
+                    <i class="fa-solid fa-check"></i> Save Anyway (Override)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Edit Record Modal -->
+    <div id="editModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-icon icon-blue">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div>
+                    <h3>Edit Record</h3>
+                    <p class="modal-subtitle">Modify entity fields</p>
+                </div>
+                <button class="modal-close closeModalBtn">&times;</button>
+            </div>
+
+            <form id="editForm" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="editRecordId">
+
+                    <div class="form-group">
+                        <label for="editName">Full Name</label>
+                        <input type="text" id="editName" required minlength="3">
+                        <span class="form-error" id="errorEditName"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editEmail">Email Address</label>
+                        <input type="email" id="editEmail" required>
+                        <span class="form-error" id="errorEditEmail"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editDepartment">Department</label>
+                        <input type="text" id="editDepartment" required>
+                        <span class="form-error" id="errorEditDepartment"></span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary closeModalBtn">Cancel</button>
+                    <button type="submit" id="btnSaveEdit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: System Audit Logs Drawer/Modal -->
+    <div id="logsModal" class="modal-backdrop hidden">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <div class="modal-icon icon-purple">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+                <div>
+                    <h3>System Audit Trail</h3>
+                    <p class="modal-subtitle">Real-time application event logs</p>
+                </div>
+                <button class="modal-close closeModalBtn">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="table-responsive logs-table-wrapper">
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp (UTC)</th>
+                                <th>Event Type</th>
+                                <th>Description</th>
+                                <th>Record ID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary closeModalBtn">Close Logs</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Custom JavaScript Application Controller -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
