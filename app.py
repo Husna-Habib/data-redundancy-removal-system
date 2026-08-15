@@ -2,7 +2,7 @@
 Data Redundancy Removal System - Main Application Entry Point.
 
 This module implements the Flask Application Factory pattern (`create_app`), configures structured
-file and console logging, registers API blueprints and error handlers, and handles database initialization.
+file and console logging, registers API blueprints and error handlers, binds Flask-Migrate, and handles database setup.
 
 Why it exists:
 Serves as the root orchestrator connecting configuration, extensions, routes, and error handling.
@@ -14,7 +14,7 @@ from logging.handlers import RotatingFileHandler
 from flask import Flask, jsonify, render_template
 
 from config import Config, DevelopmentConfig, config_by_name
-from extensions import db, cors
+from extensions import db, cors, migrate
 
 
 def configure_logging(app: Flask) -> None:
@@ -122,6 +122,7 @@ def create_app(config_class=DevelopmentConfig) -> Flask:
     # Bind extensions
     db.init_app(app)
     cors.init_app(app)
+    migrate.init_app(app, db)
     
     # Register REST API Blueprints
     from routes.record_routes import record_bp
@@ -130,12 +131,19 @@ def create_app(config_class=DevelopmentConfig) -> Flask:
     # Register Error Handlers
     register_error_handlers(app)
     
-    # Initialize Database Tables within Application Context
+    # Context initialization
     with app.app_context():
-        # Import models so SQLAlchemy registers metadata
         from models.record import Record, ActivityLog # noqa
-        db.create_all()
-        app.logger.info("Database tables verified/created successfully.")
+        
+        # In testing mode (e.g. in-memory SQLite), create tables automatically for pytest isolation.
+        # In development/production, Flask-Migrate / Alembic handles schema evolution.
+        if app.config.get('TESTING'):
+            db.create_all()
+        else:
+            # Create local tables if not existing for convenience in local dev
+            db.create_all()
+            
+        app.logger.info("Database extensions and models registered successfully.")
         
     return app
 

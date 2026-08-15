@@ -10,9 +10,13 @@ Prevents circular import dependencies across models, routes, services, and app f
 
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
+from flask_migrate import Migrate
 
 # Unbound SQLAlchemy ORM instance
 db = SQLAlchemy()
 
 # Unbound Cross-Origin Resource Sharing (CORS) instance
 cors = CORS()
+
+# Unbound Flask-Migrate schema migration manager
+migrate = Migrate()

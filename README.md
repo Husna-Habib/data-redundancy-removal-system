@@ -1,8 +1,33 @@
 # Data Redundancy Removal System
 
-A production-grade, enterprise web application built with **Python 3.12+ (Flask, SQLAlchemy)** and **Vanilla HTML5/CSS3/JS**. This system detects data redundancy, validates incoming records, classifies records as **`UNIQUE`**, **`REDUNDANT`**, or **`POSSIBLE_DUPLICATE`** (False Positive Candidate), prevents duplicate entries, and stores only verified unique data in the database.
+A production-grade, cloud-ready web application built with **Python 3.12+ (Flask, SQLAlchemy)** and **Vanilla HTML5/CSS3/JS**. This system detects data redundancy, validates incoming records, classifies records as **`UNIQUE`**, **`REDUNDANT`**, or **`POSSIBLE_DUPLICATE`** (False Positive Candidate), prevents duplicate entries, and stores only verified unique data in the database.
 
-Developed for a **Cloud Computing Internship Project**, this codebase demonstrates cloud software architecture best practices: Application Factory pattern, RESTful API design, ORM database abstraction, input normalization, fuzzy similarity matching, persistent audit logging, and comprehensive automated testing.
+Developed for a **Cloud Computing Internship Project**, this codebase demonstrates cloud software architecture best practices: Application Factory pattern, RESTful API design, ORM database abstraction, input normalization, fuzzy similarity matching, persistent transactional audit logging, Flask-Migrate/Alembic schema migrations, production health monitoring, and a comprehensive automated testing suite.
+
+---
+
+## Architecture Overview
+
+```
+Client (Browser Dashboard / API Consumer)
+  │
+  ▼
+Flask REST API Blueprint (/api/*)
+  │
+  ▼
+Service Layer (Input Normalization, Validation Engine, Multi-Signal Redundancy Engine)
+  │
+  ▼
+SQLAlchemy ORM (Data Access Layer & Atomic Transaction Boundaries)
+  │
+  ▼
+Database Abstraction Layer
+  ├── SQLite (Lightweight Local Development / In-Memory Testing)
+  └── PostgreSQL (Production / Cloud Enterprise Deployment)
+        ▲
+        │
+  Flask-Migrate / Alembic (Version-Controlled Schema Evolution)
+```
 
 ---
 
@@ -12,20 +37,23 @@ Developed for a **Cloud Computing Internship Project**, this codebase demonstrat
 3. [Problem Statement](#problem-statement)
 4. [Technology Stack](#technology-stack)
 5. [Folder Structure](#folder-structure)
-6. [Data Redundancy Classification Engine](#data-redundancy-classification-engine)
-7. [Installation & Setup Guide](#installation--setup-guide)
-8. [How to Run](#how-to-run)
-9. [REST API Documentation](#rest-api-documentation)
-10. [Automated Testing Guide](#automated-testing-guide)
-11. [Database Engine Migration (SQLite to MySQL/PostgreSQL)](#database-engine-migration-sqlite-to-mysqlpostgresql)
-12. [Future Improvements & Roadmap](#future-improvements--roadmap)
-13. [License](#license)
+6. [Database Layer & Migration Architecture](#database-layer--migration-architecture)
+7. [Multi-Signal Explainable Redundancy Detection Engine](#multi-signal-explainable-redundancy-detection-engine)
+8. [Atomic Transactional Audit Logging](#atomic-transactional-audit-logging)
+9. [Production Health Monitoring (`GET /api/health`)](#production-health-monitoring-get-apihealth)
+10. [Installation & Setup Guide](#installation--setup-guide)
+11. [How to Run](#how-to-run)
+12. [Database Migration Workflow](#database-migration-workflow)
+13. [REST API Documentation](#rest-api-documentation)
+14. [Automated Testing Guide](#automated-testing-guide)
+15. [Environment Configuration & Separation](#environment-configuration--separation)
+16. [License](#license)
 
 ---
 
 ## Project Overview
 
-In cloud enterprise data pipelines, redundant data degrades system performance, increases storage costs, and corrupts analytics accuracy. The **Data Redundancy Removal System** acts as a data validation and redundancy gatekeeper. Before any entity record enters the system database, it passes through input normalization, rule-based field validation, and similarity detection algorithms.
+In cloud enterprise data pipelines, redundant data degrades system performance, increases storage costs, and corrupts analytics accuracy. The **Data Redundancy Removal System** acts as a data validation and redundancy gatekeeper. Before any entity record enters the system database, it passes through input normalization, rule-based field validation, and multi-signal similarity scoring algorithms.
 
 ---
 
@@ -35,6 +63,7 @@ In cloud enterprise data pipelines, redundant data degrades system performance, 
 - **Redundancy Detection**: Rejects exact duplicates automatically to enforce database integrity.
 - **False Positive Handling**: Identifies near-duplicates (matching emails with name variations, matching names with email variations, or high string similarity scores) and flags them as `POSSIBLE_DUPLICATE` for manual user confirmation ("Save Anyway" or "Cancel").
 - **Dynamic Metrics & Audit Logging**: Records every insertion, update, deletion, rejection, and confirmation into a persistent `ActivityLog` audit table and `logs/application.log` file.
+- **Production Database Abstraction**: Supports both SQLite (local development) and PostgreSQL (cloud production) seamlessly via SQLAlchemy ORM and Flask-Migrate.
 
 ---
 
@@ -45,7 +74,7 @@ Traditional single-field `UNIQUE` constraints (e.g. `email UNIQUE`) fail to catc
 2. Typos in email addresses for identical people (e.g., `ali@gmail.com` vs `ali123@gmail.com` for `Ali` in `IT`).
 3. Accidental duplicate form submissions.
 
-This system resolves these challenges by combining database constraints with a sequence matching classification engine (`difflib.SequenceMatcher`).
+This system resolves these challenges by combining a composite `UniqueConstraint('name', 'email', 'department')` with a multi-signal explainable similarity classification engine.
 
 ---
 
@@ -55,14 +84,16 @@ This system resolves these challenges by combining database constraints with a s
 - **Python 3.12+**
 - **Flask**: Web framework & Application Factory pattern.
 - **Flask-SQLAlchemy**: ORM database abstraction layer.
+- **Flask-Migrate / Alembic**: Database schema version control and migrations.
+- **psycopg / psycopg2-binary**: PostgreSQL database drivers.
 - **Flask-CORS**: Cross-Origin Resource Sharing.
 - **email-validator**: RFC 5322 email syntax validation.
 - **python-dotenv**: Environment configuration manager.
 - **gunicorn**: WSGI HTTP server.
 
 ### Database
-- **SQLite**: Local development database.
-- **SQLAlchemy ORM Abstraction**: Enables migration to MySQL or PostgreSQL without code modifications.
+- **SQLite**: Local development and in-memory testing (`sqlite:///:memory:`).
+- **PostgreSQL**: Production cloud database (`postgresql+psycopg://user:password@host:5432/db`).
 
 ### Frontend
 - **HTML5**: Semantic dashboard markup with ARIA accessibility.
@@ -78,15 +109,24 @@ DataRedundancyRemovalSystem/
 │
 ├── app.py                     # Application Factory (create_app) & Server Entry Point
 ├── config.py                  # Centralized Configuration (Development, Testing, Production)
-├── extensions.py              # Unbound Flask Extensions (SQLAlchemy, CORS)
+├── extensions.py              # Unbound Flask Extensions (SQLAlchemy, CORS, Migrate)
 ├── requirements.txt           # Python Package Dependencies
 ├── .env.example               # Environment Configuration Template
 ├── .env                       # Active Environment File
-├── README.md                  # Comprehensive Documentation
-├── database.db                # Auto-generated SQLite Database File
+├── README.md                  # Comprehensive Technical Documentation
+├── database.db                # Auto-generated SQLite Database File (Local Dev)
+│
+├── instance/
+│     └── database.db          # Flask Instance SQLite DB
 │
 ├── logs/
 │     └── application.log      # Application Event & Error Log Output
+│
+├── migrations/                # Flask-Migrate / Alembic Migration Repository
+│     ├── alembic.ini
+│     ├── env.py
+│     └── versions/
+│            └── 06d2c42d560d_initial_schema_with_record_and_.py
 │
 ├── models/
 │     ├── __init__.py          # Package Export Initializer
@@ -99,7 +139,7 @@ DataRedundancyRemovalSystem/
 ├── services/
 │     ├── __init__.py          # Services Package Initializer
 │     ├── validator.py         # Input Normalization & Validation Engine
-│     └── redundancy_checker.py# Data Redundancy Classification Engine
+│     └── redundancy_checker.py# Multi-Signal Redundancy Classification Engine
 │
 ├── templates/
 │     └── index.html           # Single-Page Dashboard View
@@ -113,60 +153,28 @@ DataRedundancyRemovalSystem/
 └── tests/
       ├── __init__.py          # Pytest Package Initializer
       ├── conftest.py          # Test Fixtures & In-Memory SQLite Setup
-      ├── test_validation.py   # Validation Engine Unit Tests
-      ├── test_redundancy.py   # Redundancy Engine Unit Tests
+      ├── test_config.py       # Configuration & Migration Tests
+      ├── test_database.py     # ORM & Composite Constraint Tests
+      ├── test_health.py       # Health Check Endpoint Tests
+      ├── test_redundancy.py   # Multi-Signal Classification Tests
       ├── test_routes.py       # REST API Integration Tests
-      └── test_database.py     # ORM & Audit Logging Tests
+      ├── test_transactions.py # Atomic Transactional Logging Tests
+      └── test_validation.py   # Validation Engine Unit Tests
 ```
 
 ---
 
-## Database Schema & Composite Constraints
+## Database Layer & Migration Architecture
 
-The `Record` model uses SQLAlchemy ORM to define table structures and database-level constraints:
+### 1. SQLite vs. PostgreSQL Strategy
+- **SQLite for Development & Testing**: Zero setup required, lightweight file-based execution for local iteration, and lightning-fast in-memory test isolation (`sqlite:///:memory:`) for pytest.
+- **PostgreSQL for Cloud Production**: Enterprise-grade concurrency, row-level locking, robust connection pooling, multi-user scalability, and cloud platform integration (e.g. AWS RDS, Azure Database for PostgreSQL, Heroku Postgres).
 
-```python
-class Record(db.Model):
-    __tablename__ = 'records'
-    __table_args__ = (
-        db.UniqueConstraint('name', 'email', 'department', name='uix_record_name_email_dept'),
-    )
+### 2. Role of SQLAlchemy ORM
+SQLAlchemy provides a complete database abstraction layer. Application code, business logic, models, and routes do not contain raw engine-specific SQL strings. Switching from SQLite to PostgreSQL requires only updating `SQLALCHEMY_DATABASE_URI` in `.env`.
 
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(120), nullable=False, index=True)
-    department = db.Column(db.String(100), nullable=False)
-    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
-```
-
-### Why Composite Uniqueness?
-Instead of an individual `email UNIQUE` constraint, the system enforces a composite database-level `UniqueConstraint('name', 'email', 'department')`. This guarantees:
-1. **Protection against Exact Redundancies**: Database level prevents saving exact duplicate records `(Name, Email, Department)`.
-2. **False Positive Manual Confirmations**: Records sharing an email address but differing in Name or Department (e.g. `Sara Ahmed` vs `Sara A.` under `sara@gmail.com`) can be confirmed and saved via "Save Anyway" without database constraint errors.
-
-```
-Input Submission
-       │
-       ▼
-Input Normalization (Trim whitespace, lowercase email, title-case name/dept)
-       │
-       ▼
-Input Validation (Name length >= 3, RFC Email syntax, non-empty Dept)
-       │
-       ├── Invalid ──► [400 Bad Request] Return validation errors
-       │
-       ▼ Valid
-Redundancy Classification Engine
-       │
-       ├── Exact Match (Name + Email + Dept) ──► [REDUNDANT] ──► Reject Insertion (409 Conflict)
-       │
-       ├── Email Match / Name+Dept Match / Similarity >= 0.80 ──► [POSSIBLE_DUPLICATE] ──► Require Manual Confirmation
-       │                                                                  │
-       │                                                                  ├── Override ──► Insert DB (201 Created)
-       │                                                                  └── Cancel   ──► Abort
-       │
-       └── No Match ──► [UNIQUE] ──► Insert DB Automatically (201 Created)
-```
+### 3. Role of Flask-Migrate & Alembic
+Production application startup does **not** rely on `db.create_all()` for schema evolution. `Flask-Migrate` (built on Alembic) tracks schema modifications version-by-version inside the `migrations/` directory.
 
 ---
 
@@ -191,33 +199,6 @@ $$\text{Confidence} = (\text{Sim}_{\text{Email}} \times W_{\text{Email}}) + (\te
 > [!NOTE]
 > Two distinct individuals sharing a name and department (e.g. `John Smith` in `Sales` with `john.smith1@company.com` vs `jsmith99@yahoo.com`) are correctly classified as **`UNIQUE`** because the low email similarity signal keeps the composite confidence below threshold.
 
-### 3. Explainable Response JSON Structure
-```json
-{
-    "classification": "POSSIBLE_DUPLICATE",
-    "confidence": 0.87,
-    "matched_record_id": 12,
-    "matched_record": {
-        "id": 12,
-        "name": "Sara Ahmed",
-        "email": "sara@gmail.com",
-        "department": "HR"
-    },
-    "similarity": {
-        "name": 0.82,
-        "email": 1.0,
-        "department": 1.0
-    },
-    "reasons": [
-        "Email matches exactly",
-        "Full name is highly similar",
-        "Department matches exactly"
-    ],
-    "requires_override": true,
-    "can_insert": false
-}
-```
-
 ---
 
 ## Atomic Transactional Audit Logging
@@ -232,6 +213,29 @@ Every state-modifying business operation (`INSERT`, `UPDATE`, `DELETE`, `OVERRID
 
 ---
 
+## Production Health Monitoring (`GET /api/health`)
+
+The application exposes a dedicated, lightweight health check endpoint at `GET /api/health`.
+
+- **Connectivity Verification**: Executes an actual SQL query (`SELECT 1`) against the active database connection.
+- **Response `200 OK` (Healthy)**:
+  ```json
+  {
+    "status": "healthy",
+    "database": "connected"
+  }
+  ```
+- **Response `503 Service Unavailable` (Database Disconnected)**:
+  ```json
+  {
+    "status": "unhealthy",
+    "database": "disconnected",
+    "error": "Database Connection Timeout"
+  }
+  ```
+
+---
+
 ## Installation & Setup Guide
 
 ### Prerequisites
@@ -239,17 +243,17 @@ Every state-modifying business operation (`INSERT`, `UPDATE`, `DELETE`, `OVERRID
 - `pip` package manager
 
 ### Steps
-1. **Clone or navigate to the repository directory**:
+1. **Navigate to project directory**:
    ```bash
    cd DataRedundancyRemovalSystem
    ```
 
-2. **Create and activate a Python virtual environment (optional but recommended)**:
+2. **Create and activate virtual environment**:
    ```bash
    python -m venv venv
-   # On Windows:
+   # Windows:
    venv\Scripts\activate
-   # On macOS/Linux:
+   # macOS/Linux:
    source venv/bin/activate
    ```
 
@@ -258,8 +262,7 @@ Every state-modifying business operation (`INSERT`, `UPDATE`, `DELETE`, `OVERRID
    pip install -r requirements.txt
    ```
 
-4. **Initialize Environment Variables**:
-   Copy `.env.example` to `.env`:
+4. **Initialize Environment File**:
    ```bash
    cp .env.example .env
    ```
@@ -272,7 +275,7 @@ Every state-modifying business operation (`INSERT`, `UPDATE`, `DELETE`, `OVERRID
 ```bash
 python app.py
 ```
-The server will start on `http://127.0.0.1:5000/`.
+The application will launch on `http://127.0.0.1:5000/`.
 
 ### 2. Run Production Server (Gunicorn)
 ```bash
@@ -281,131 +284,80 @@ gunicorn -w 4 -b 0.0.0.0:5000 "app:create_app()"
 
 ---
 
+## Database Migration Workflow
+
+When deploying or modifying database models, use Flask-Migrate commands:
+
+```bash
+# 1. Initialize migration environment (already done)
+flask db init
+
+# 2. Generate migration script from ORM models
+flask db migrate -m "Add new column or table"
+
+# 3. Apply migration to the active database (SQLite or PostgreSQL)
+flask db upgrade
+
+# 4. Rollback migration if needed
+flask db downgrade
+```
+
+---
+
 ## REST API Documentation
 
 All API endpoints reside under the `/api` prefix:
 
-### 1. `GET /api/records`
-- **Description**: Returns paginated list of verified unique records.
-- **Query Parameters**:
-  - `q`: Search string matching across name, email, or department.
-  - `page`: Page number (default `1`).
-  - `per_page`: Records per page (default `10`).
-- **Response `200 OK`**:
-  ```json
-  {
-    "status": "success",
-    "data": [
-      {
-        "id": 1,
-        "name": "Sara Ahmed",
-        "email": "sara@gmail.com",
-        "department": "HR",
-        "created_at": "2026-08-05T13:30:00+00:00"
-      }
-    ],
-    "pagination": {
-      "total_records": 1,
-      "page": 1,
-      "per_page": 10,
-      "total_pages": 1,
-      "has_next": false,
-      "has_prev": false
-    }
-  }
-  ```
+### 1. `GET /api/health`
+- **Description**: Verifies database connectivity. Returns `200 OK` (Healthy) or `503 Service Unavailable`.
 
-### 2. `POST /api/records`
-- **Description**: Validates, classifies, and inserts a new record.
-- **Payload**:
-  ```json
-  {
-    "name": "Ali Khan",
-    "email": "ali@gmail.com",
-    "department": "IT",
-    "force": false
-  }
-  ```
-- **Response `201 Created`** (Unique or Forced Override):
-  ```json
-  {
-    "status": "success",
-    "message": "Record saved successfully.",
-    "data": { "id": 2, "name": "Ali Khan", "email": "ali@gmail.com", "department": "IT" }
-  }
-  ```
-- **Response `409 Conflict`** (Redundant Exact Match):
-  ```json
-  {
-    "status": "redundant",
-    "message": "Duplicate Record Detected. Insertion rejected."
-  }
-  ```
-- **Response `200 OK`** (Possible Duplicate Warning):
-  ```json
-  {
-    "status": "possible_duplicate",
-    "message": "Possible duplicate record detected. Manual user confirmation required.",
-    "requires_override": true
-  }
-  ```
+### 2. `GET /api/records`
+- **Description**: Returns paginated list of verified unique records (supports `q`, `name`, `email`, `department`, `page`, `per_page`).
 
-### 3. `PUT /api/records/<id>`
-- **Description**: Validates and updates an existing record while excluding the current record ID from self-redundancy checks.
+### 3. `POST /api/records`
+- **Description**: Validates, classifies, and conditionally inserts a new record atomically.
 
-### 4. `DELETE /api/records/<id>`
-- **Description**: Deletes a record by ID and records a `DELETE` activity log.
+### 4. `PUT /api/records/<id>`
+- **Description**: Validates and updates an existing record atomically.
 
-### 5. `GET /api/stats`
+### 5. `DELETE /api/records/<id>`
+- **Description**: Deletes a record by ID atomically.
+
+### 6. `GET /api/stats`
 - **Description**: Returns dynamic dashboard metrics computed from database tables.
 
-### 6. `GET /api/logs`
+### 7. `GET /api/logs`
 - **Description**: Returns paginated audit trail logs.
 
 ---
 
 ## Automated Testing Guide
 
-Run the full pytest suite:
+Run the complete pytest suite:
 ```bash
 python -m pytest -v
 ```
 
-The test suite includes:
-- `test_validation.py`: Verifies name length, email syntax validation, and whitespace normalization.
-- `test_redundancy.py`: Verifies exact duplicate rejection (`REDUNDANT`), near-duplicate detection (`POSSIBLE_DUPLICATE`), and unique insertion (`UNIQUE`).
-- `test_routes.py`: Verifies REST status codes (200, 201, 400, 404, 409, 500) and API responses.
-- `test_database.py`: Tests ORM persistence, UTC timestamps, and `ActivityLog` creation.
+The test suite contains **36 automated tests**:
+- `test_config.py`: Environment configuration and migration directory checks.
+- `test_health.py`: Health endpoint healthy (200) and unhealthy (503) states.
+- `test_validation.py`: Name length, email syntax validation, and whitespace normalization.
+- `test_redundancy.py`: Multi-signal scoring, explainable reasons, exact match rejection, and same name/dept distinct email uniqueness.
+- `test_transactions.py`: Atomic insertion, update, deletion, override, and rollback safety.
+- `test_routes.py`: REST status codes (200, 201, 400, 409, 500) and CRUD endpoints.
+- `test_database.py`: ORM persistence, UTC timestamps, and composite uniqueness.
 
 ---
 
-## Database Engine Migration (SQLite to MySQL/PostgreSQL)
+## Environment Configuration & Separation
 
-Because the application uses **SQLAlchemy ORM**, migrating from SQLite to enterprise databases requires zero code changes:
-
-### Migrating to PostgreSQL
-1. Install driver: `pip install psycopg2-binary`
-2. Update `SQLALCHEMY_DATABASE_URI` in `.env`:
-   ```env
-   SQLALCHEMY_DATABASE_URI=postgresql://username:password@localhost:5432/redundancy_db
-   ```
-3. Restart the server. Tables will be created automatically.
-
-### Migrating to MySQL
-1. Install driver: `pip install pymysql`
-2. Update `SQLALCHEMY_DATABASE_URI` in `.env`:
-   ```env
-   SQLALCHEMY_DATABASE_URI=mysql+pymysql://username:password@localhost:3306/redundancy_db
-   ```
-
----
-
-## Future Improvements & Roadmap
-
-- **Database Migrations**: Integrate `Flask-Migrate` (Alembic) for schema version control.
-- **Containerization**: Add `Dockerfile` and `docker-compose.yml` for cloud container deployment (AWS ECS, Kubernetes, Azure App Service).
-- **OpenAPI Documentation**: Generate Swagger UI using `flasgger` or `apispec`.
-- **Automated Backups**: Scheduled background DB snapshots.
+| Parameter | Development | Testing | Production |
+| :--- | :--- | :--- | :--- |
+| **Config Class** | `DevelopmentConfig` | `TestingConfig` | `ProductionConfig` |
+| **`DEBUG`** | `True` | `False` | `False` |
+| **`TESTING`** | `False` | `True` | `False` |
+| **Database URI** | `sqlite:///database.db` | `sqlite:///:memory:` | `postgresql+psycopg://user:pass@host:5432/db` |
+| **`SECRET_KEY`** | Default dev key | Default dev key | Required via `.env` |
 
 ---
 

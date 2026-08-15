@@ -20,6 +20,7 @@ Serves as the Controller layer, managing HTTP requests, transactional boundaries
 
 from math import ceil
 from typing import Optional
+import sqlalchemy as sa
 from flask import Blueprint, render_template, request, jsonify, current_app
 from extensions import db
 from models.record import Record, ActivityLog
@@ -460,3 +461,27 @@ def get_activity_logs():
             'total_pages': total_pages
         }
     }), 200
+
+
+@record_bp.route('/api/health', methods=['GET'])
+def health_check():
+    """
+    GET /api/health - Production Health Check Endpoint.
+    
+    Verifies actual database connectivity by executing a lightweight query (`SELECT 1`).
+    Returns 200 OK if connected, or 503 Service Unavailable if database is unreachable.
+    """
+    try:
+        db.session.execute(sa.text('SELECT 1'))
+        return jsonify({
+            'status': 'healthy',
+            'database': 'connected'
+        }), 200
+    except Exception as e:
+        current_app.logger.error(f"Health check failed: {str(e)}")
+        return jsonify({
+            'status': 'unhealthy',
+            'database': 'disconnected',
+            'error': str(e)
+        }), 503
+
