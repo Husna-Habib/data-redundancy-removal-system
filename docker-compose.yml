@@ -1,0 +1,54 @@
+services:
+  # PostgreSQL Cloud-Ready Database Service
+  db:
+    image: postgres:16-alpine
+    container_name: redundancy_postgres_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-redundancy_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-redundancy_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # Flask Web Application & Gunicorn WSGI Service
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: redundancy_web_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FLASK_ENV: production
+      SECRET_KEY: ${SECRET_KEY:-dev-super-secret-key-change-in-production-12345}
+      SQLALCHEMY_DATABASE_URI: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-redundancy_db}
+      SQLALCHEMY_TRACK_MODIFICATIONS: "False"
+      POSSIBLE_DUPLICATE_THRESHOLD: ${POSSIBLE_DUPLICATE_THRESHOLD:-0.75}
+      WEIGHT_EMAIL: ${WEIGHT_EMAIL:-0.50}
+      WEIGHT_NAME: ${WEIGHT_NAME:-0.35}
+      WEIGHT_DEPARTMENT: ${WEIGHT_DEPARTMENT:-0.15}
+      LOG_LEVEL: INFO
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  # Named persistent volume for PostgreSQL database data persistence
+  postgres_data:
+    driver: local

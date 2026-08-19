@@ -1,0 +1,32 @@
+# Version Control
+.git
+.gitignore
+
+# Environment & Secrets
+.env
+.env.local
+.venv
+venv
+ENV/
+
+# Python Caches & Build Artifacts
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.coverage
+htmlcov/
+migrations/__pycache__
+
+# Database files & Runtime Logs
+database.db
+instance/
+logs/
+*.log
+
+# IDE & OS Files
+.vscode
+.idea
+.DS_Store
+Thumbs.db

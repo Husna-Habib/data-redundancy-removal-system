@@ -135,12 +135,10 @@ def create_app(config_class=DevelopmentConfig) -> Flask:
     with app.app_context():
         from models.record import Record, ActivityLog # noqa
         
-        # In testing mode (e.g. in-memory SQLite), create tables automatically for pytest isolation.
-        # In development/production, Flask-Migrate / Alembic handles schema evolution.
-        if app.config.get('TESTING'):
-            db.create_all()
-        else:
-            # Create local tables if not existing for convenience in local dev
+        db_uri = app.config.get('SQLALCHEMY_DATABASE_URI', '')
+        # In testing mode with SQLite or local SQLite dev, create tables automatically for SQLite.
+        # For production / PostgreSQL environments, Flask-Migrate (flask db upgrade) manages schema evolution.
+        if 'sqlite' in db_uri:
             db.create_all()
             
         app.logger.info("Database extensions and models registered successfully.")
