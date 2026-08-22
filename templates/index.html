@@ -3,378 +3,582 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Data Redundancy Removal System - Production Cloud Computing Application for Record Validation and Redundancy Detection">
-    <title>Data Redundancy Removal System | Cloud Enterprise Dashboard</title>
-    
-    <!-- Google Fonts & Font Awesome Icons -->
+    <meta name="description" content="Data Redundancy Removal System - Enterprise Data Quality & Operations Platform">
+    <title>Data Quality Platform | Enterprise Operations Console</title>
+
+    <!-- Inter System Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Custom CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Enterprise Stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <!-- Main Application Shell -->
-    <div class="app-container">
+    <div class="app-shell">
         
-        <!-- Header Navbar -->
-        <header class="app-header">
-            <div class="header-brand">
+        <!-- Persistent Sidebar Navigation -->
+        <aside class="app-sidebar" id="appSidebar" aria-label="Sidebar Navigation">
+            <div class="sidebar-header">
                 <div class="brand-icon">
-                    <i class="fa-solid fa-database"></i>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5c0 1.66 4 3 9 3s9-1.34 9-3"/><path d="M21 5v14c0 1.66-4 3-9 3s-9-1.34-9-3V5"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
                 </div>
-                <div class="brand-text">
-                    <h1>Data Redundancy Removal System</h1>
-                    <p class="brand-subtitle">Cloud Data Validation & Redundancy Detection Engine</p>
-                </div>
+                <span class="brand-title">Data Quality</span>
             </div>
-            
-            <div class="header-actions">
-                <button id="btnViewLogs" class="btn btn-secondary">
-                    <i class="fa-solid fa-list-check"></i> Audit Logs
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Data Quality</div>
+                <button class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                    </span>
+                    <span>Dashboard</span>
                 </button>
-                <div class="status-indicator online" title="System Operational">
-                    <span class="status-dot"></span>
-                    <span class="status-text" id="systemStatusText">DB Online</span>
-                </div>
+
+                <div class="nav-section-label">Data Operations</div>
+                <button class="nav-item" data-view="records">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    </span>
+                    <span>Records</span>
+                </button>
+                <button class="nav-item" data-view="redundancy">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </span>
+                    <span>Redundancy Review</span>
+                </button>
+
+                <div class="nav-section-label">Observability</div>
+                <button class="nav-item" data-view="logs">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </span>
+                    <span>Activity Log</span>
+                </button>
+                <button class="nav-item" data-view="analytics">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </span>
+                    <span>Analytics</span>
+                </button>
+
+                <div class="nav-section-label">System</div>
+                <button class="nav-item" data-view="settings">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </span>
+                    <span>Settings & Health</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>Enterprise Platform v1.0</span>
             </div>
-        </header>
+        </aside>
 
-        <!-- Main Content Layout -->
-        <main class="dashboard-content">
-            
-            <!-- Dashboard Statistics Cards Grid -->
-            <section class="stats-grid" aria-label="Dashboard Metrics">
-                <div class="stat-card">
-                    <div class="stat-icon icon-blue">
-                        <i class="fa-solid fa-layer-group"></i>
-                    </div>
-                    <div class="stat-info">
-                        <span class="stat-label">Total Records</span>
-                        <h2 class="stat-value" id="statTotalRecords">0</h2>
-                    </div>
-                </div>
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Sticky Header -->
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
 
-                <div class="stat-card">
-                    <div class="stat-icon icon-green">
-                        <i class="fa-solid fa-shield-check"></i>
-                    </div>
-                    <div class="stat-info">
-                        <span class="stat-label">Unique Records</span>
-                        <h2 class="stat-value" id="statUniqueRecords">0</h2>
+                    <div class="breadcrumb-context">
+                        <span>Data Quality Platform</span>
+                        <span>/</span>
+                        <span class="breadcrumb-current" id="breadcrumbCurrent">Dashboard</span>
                     </div>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-icon icon-red">
-                        <i class="fa-solid fa-ban"></i>
+                <div class="header-right">
+                    <div class="global-search">
+                        <span class="search-icon-fixed">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </span>
+                        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search records...">
                     </div>
-                    <div class="stat-info">
-                        <span class="stat-label">Duplicates Prevented</span>
-                        <h2 class="stat-value" id="statPrevented">0</h2>
+
+                    <div class="health-pill" id="headerHealthPill" title="Backend Database Status">
+                        <span class="health-dot"></span>
+                        <span id="headerHealthText">Operational</span>
                     </div>
+
+                    <button class="btn btn-primary btn-sm" id="btnOpenAddRecordModal">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Add Record</span>
+                    </button>
                 </div>
+            </header>
 
-                <div class="stat-card">
-                    <div class="stat-icon icon-orange">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </div>
-                    <div class="stat-info">
-                        <span class="stat-label">Possible Duplicates</span>
-                        <h2 class="stat-value" id="statPossibleDups">0</h2>
-                    </div>
-                </div>
-            </section>
+            <!-- Workspace Content Views -->
+            <div class="content-wrapper">
 
-            <!-- Input Form & Table Split Grid -->
-            <div class="workspace-grid">
-                
-                <!-- Left: Record Input & Validation Panel -->
-                <section class="panel form-panel">
-                    <div class="panel-header">
-                        <h2><i class="fa-solid fa-user-plus"></i> Add New Record</h2>
-                        <span class="badge badge-info">Validation Active</span>
+                <!-- VIEW 1: DASHBOARD -->
+                <section class="view-pane active" id="view-dashboard">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Executive Dashboard</h1>
+                            <p class="page-subtitle">Real-time dataset health, total volume, and redundancy statistics</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btnRefreshDashboard">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            <span>Refresh</span>
+                        </button>
                     </div>
 
-                    <form id="recordForm" class="record-form" novalidate>
-                        <!-- Name Field -->
-                        <div class="form-group">
-                            <label for="inputName">Full Name <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <i class="fa-solid fa-user input-icon"></i>
-                                <input type="text" id="inputName" name="name" placeholder="e.g. Sara Ahmed" required minlength="3">
+                    <!-- Top Metric KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Total Records</span>
+                                <div class="kpi-icon indigo">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                </div>
                             </div>
-                            <span class="form-error" id="errorName"></span>
+                            <div class="kpi-value" id="kpiTotalRecords">0</div>
+                            <div class="kpi-footer">Total stored dataset size</div>
                         </div>
 
-                        <!-- Email Field -->
-                        <div class="form-group">
-                            <label for="inputEmail">Email Address <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <i class="fa-solid fa-envelope input-icon"></i>
-                                <input type="email" id="inputEmail" name="email" placeholder="e.g. sara@gmail.com" required>
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Unique Records</span>
+                                <div class="kpi-icon green">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                </div>
                             </div>
-                            <span class="form-error" id="errorEmail"></span>
+                            <div class="kpi-value" id="kpiUniqueRecords">0</div>
+                            <div class="kpi-footer">Verified non-duplicate entities</div>
                         </div>
 
-                        <!-- Department Field -->
-                        <div class="form-group">
-                            <label for="inputDepartment">Department <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <i class="fa-solid fa-building input-icon"></i>
-                                <input type="text" id="inputDepartment" name="department" placeholder="e.g. IT, HR, Engineering" required>
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Duplicates Blocked</span>
+                                <div class="kpi-icon red">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                                </div>
                             </div>
-                            <span class="form-error" id="errorDepartment"></span>
+                            <div class="kpi-value" id="kpiPrevented">0</div>
+                            <div class="kpi-footer">Exact duplicates rejected by API</div>
                         </div>
 
-                        <!-- Classification Preview Banner -->
-                        <div id="previewBox" class="preview-box hidden">
-                            <div class="preview-header">
-                                <i id="previewIcon" class="fa-solid fa-circle-info"></i>
-                                <span id="previewTitle">Classification Preview</span>
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Possible Duplicates</span>
+                                <div class="kpi-icon amber">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </div>
                             </div>
-                            <p id="previewText" class="preview-body"></p>
-                        </div>
-
-                        <!-- Form Actions -->
-                        <div class="form-actions">
-                            <button type="button" id="btnResetForm" class="btn btn-secondary">
-                                <i class="fa-solid fa-rotate-left"></i> Clear
-                            </button>
-                            <button type="submit" id="btnSubmitRecord" class="btn btn-primary">
-                                <i class="fa-solid fa-paper-plane"></i> Submit & Verify
-                            </button>
-                        </div>
-                    </form>
-                </section>
-
-                <!-- Right: Records Table & Filter Panel -->
-                <section class="panel table-panel">
-                    <div class="panel-header">
-                        <h2><i class="fa-solid fa-table-list"></i> Database Records</h2>
-                        
-                        <!-- Search & Filter Controls -->
-                        <div class="table-controls">
-                            <div class="search-wrapper">
-                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                                <input type="text" id="searchInput" placeholder="Search by Name, Email, Dept...">
-                                <button type="button" id="btnClearSearch" class="btn-icon hidden" title="Clear Search">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
-                            </div>
-                            
-                            <select id="perPageSelect" class="select-input" title="Records Per Page">
-                                <option value="5">5 per page</option>
-                                <option value="10" selected>10 per page</option>
-                                <option value="25">25 per page</option>
-                                <option value="50">50 per page</option>
-                            </select>
+                            <div class="kpi-value" id="kpiPossible">0</div>
+                            <div class="kpi-footer">Flagged for manual review</div>
                         </div>
                     </div>
 
-                    <!-- Records Table Container -->
-                    <div class="table-responsive">
-                        <table class="records-table">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Department</th>
-                                    <th>Status</th>
-                                    <th>Created At</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="recordsTableBody">
-                                <!-- Dynamic Rows Injected by JS -->
-                                <tr class="table-loading">
-                                    <td colspan="7">
-                                        <div class="spinner-container">
-                                            <i class="fa-solid fa-circle-notch fa-spin"></i>
-                                            <span>Loading records...</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <!-- Redundancy Distribution Visualization -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                                Redundancy Distribution
+                            </h2>
+                        </div>
+                        <div class="distribution-bar-wrapper">
+                            <div class="distribution-bar" id="dashDistBar">
+                                <div class="dist-segment unique" id="dashDistUnique" style="width: 100%;"></div>
+                                <div class="dist-segment prevented" id="dashDistPrevented" style="width: 0%;"></div>
+                                <div class="dist-segment possible" id="dashDistPossible" style="width: 0%;"></div>
+                            </div>
+                            <div class="dist-legend">
+                                <div class="legend-item">
+                                    <span class="legend-dot unique"></span>
+                                    <span>Unique Records: <strong id="legendUniqueCount">0</strong></span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-dot prevented"></span>
+                                    <span>Blocked Duplicates: <strong id="legendPreventedCount">0</strong></span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-dot possible"></span>
+                                    <span>Possible Duplicates: <strong id="legendPossibleCount">0</strong></span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Pagination Footer -->
-                    <div class="table-footer">
-                        <div class="pagination-info" id="paginationInfo">
-                            Showing 0 of 0 records
+                    <!-- Recent Activity Summary Table -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Recent Activity Logs</h2>
+                            <button class="btn btn-secondary btn-sm" data-view="logs">View All Logs</button>
                         </div>
-                        
-                        <div class="pagination-controls">
-                            <button id="btnPrevPage" class="btn btn-sm btn-secondary" disabled>
-                                <i class="fa-solid fa-chevron-left"></i> Previous
-                            </button>
-                            <span class="page-indicator" id="pageIndicator">Page 1 of 1</span>
-                            <button id="btnNextPage" class="btn btn-sm btn-secondary" disabled>
-                                Next <i class="fa-solid fa-chevron-right"></i>
-                            </button>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp (UTC)</th>
+                                        <th>Event Type</th>
+                                        <th>Description</th>
+                                        <th>Record ID</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashRecentLogsBody">
+                                    <tr><td colspan="4" class="empty-state">Loading recent logs...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </section>
+
+                <!-- VIEW 2: RECORDS -->
+                <section class="view-pane" id="view-records">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Record Management</h1>
+                            <p class="page-subtitle">Inspect, search, filter, update, and delete verified entity records</p>
+                        </div>
+                        <button class="btn btn-primary" id="btnRecordsAdd">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>Add New Record</span>
+                        </button>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="table-toolbar">
+                            <div class="toolbar-filters">
+                                <div class="global-search" style="width: 260px;">
+                                    <span class="search-icon-fixed">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                    </span>
+                                    <input type="text" id="recordsSearchInput" class="search-input" placeholder="Search by name, email, dept...">
+                                </div>
+
+                                <select id="recordsDeptFilter" class="select-control" aria-label="Filter by Department">
+                                    <option value="">All Departments</option>
+                                </select>
+                            </div>
+
+                            <div class="toolbar-filters">
+                                <select id="recordsPerPage" class="select-control" aria-label="Records per page">
+                                    <option value="10" selected>10 per page</option>
+                                    <option value="25">25 per page</option>
+                                    <option value="50">50 per page</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Department</th>
+                                        <th>Classification</th>
+                                        <th>Created At</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recordsTableBody">
+                                    <tr><td colspan="7" class="empty-state">Loading records...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination-container">
+                            <div id="recordsPaginationInfo">Showing 0 of 0 records</div>
+                            <div class="pagination-controls">
+                                <button class="btn btn-secondary btn-sm" id="btnPrevPage" disabled>Previous</button>
+                                <span id="recordsPageIndicator" style="font-weight: 600;">Page 1 of 1</span>
+                                <button class="btn btn-secondary btn-sm" id="btnNextPage" disabled>Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: REDUNDANCY REVIEW -->
+                <section class="view-pane" id="view-redundancy">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Redundancy & Review Queue</h1>
+                            <p class="page-subtitle">Monitor flagged duplicate candidates and review classification semantics</p>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-title">Flagged Candidates</div>
+                            <div class="kpi-value" id="reviewQueueCount">0</div>
+                            <div class="kpi-footer">Possible duplicate warnings recorded</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Blocked Duplicates</div>
+                            <div class="kpi-value" id="reviewBlockedCount">0</div>
+                            <div class="kpi-footer">Exact matches rejected by system</div>
+                        </div>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Flagged Duplicate Event Audit</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp (UTC)</th>
+                                        <th>Flag Type</th>
+                                        <th>Audit Message Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="redundancyLogsBody">
+                                    <tr><td colspan="3" class="empty-state">Loading audit queue...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: ACTIVITY LOG -->
+                <section class="view-pane" id="view-logs">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">System Audit Log</h1>
+                            <p class="page-subtitle">Immutable transactional record history of system mutations and validation events</p>
+                        </div>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="table-toolbar">
+                            <div class="toolbar-filters">
+                                <select id="logsEventFilter" class="select-control">
+                                    <option value="">All Event Types</option>
+                                    <option value="INSERT">INSERT</option>
+                                    <option value="UPDATE">UPDATE</option>
+                                    <option value="DELETE">DELETE</option>
+                                    <option value="REDUNDANT_REJECTED">REDUNDANT_REJECTED</option>
+                                    <option value="POSSIBLE_DUPLICATE_FLAGGED">POSSIBLE_DUPLICATE_FLAGGED</option>
+                                    <option value="POSSIBLE_DUPLICATE_OVERRIDDEN">POSSIBLE_DUPLICATE_OVERRIDDEN</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp (UTC)</th>
+                                        <th>Event Type</th>
+                                        <th>Description</th>
+                                        <th>Record ID</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logsTableBody">
+                                    <tr><td colspan="4" class="empty-state">Loading logs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 5: ANALYTICS -->
+                <section class="view-pane" id="view-analytics">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Data Quality Analytics</h1>
+                            <p class="page-subtitle">Dataset integrity metrics derived from active database state</p>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-title">Clean Dataset Ratio</div>
+                            <div class="kpi-value" id="analyticsCleanRatio">100%</div>
+                            <div class="kpi-footer">Unique records vs total volume</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Prevented Duplicate Ratio</div>
+                            <div class="kpi-value" id="analyticsPreventedRatio">0%</div>
+                            <div class="kpi-footer">Blocked attempts vs total volume</div>
+                        </div>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Dataset Quality Summary</h2>
+                        </div>
+                        <div style="padding: var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+                            <p id="analyticsSummaryText">Dataset is currently operating with 100% verified unique entries.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 6: SETTINGS & HEALTH -->
+                <section class="view-pane" id="view-settings">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Settings & System Health</h1>
+                            <p class="page-subtitle">Production database connectivity diagnostics and application status</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btnCheckHealth">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            <span>Check Status Now</span>
+                        </button>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Database & Backend Health</h2>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: var(--space-3); font-size: var(--font-size-sm);">
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: var(--space-2);">
+                                <span style="color: var(--color-text-secondary);">Database Connection State:</span>
+                                <strong id="healthDbState" style="color: var(--color-success);">Connected (SELECT 1 Verified)</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: var(--space-2);">
+                                <span style="color: var(--color-text-secondary);">REST API Status:</span>
+                                <strong style="color: var(--color-success);">Operational</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--color-text-secondary);">Health Endpoint:</span>
+                                <code>GET /api/health</code>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             </div>
         </main>
     </div>
 
-    <!-- Modal 1: Possible Duplicate Warning Confirmation Dialog -->
-    <div id="duplicateModal" class="modal-backdrop hidden">
-        <div class="modal-card modal-warning">
+    <!-- MODAL 1: Add New Record Modal -->
+    <div class="modal-backdrop" id="modalAddRecord" role="dialog" aria-modal="true">
+        <div class="modal-container">
             <div class="modal-header">
-                <div class="modal-icon icon-orange">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div>
-                    <h3>Possible Duplicate Detected</h3>
-                    <p class="modal-subtitle">False Positive Candidate Warning</p>
-                </div>
-                <button class="modal-close closeModalBtn">&times;</button>
+                <h3 class="modal-title">Add New Record</h3>
+                <button class="modal-close-btn closeModalBtn">&times;</button>
             </div>
-
-            <div class="modal-body">
-                <div class="alert alert-warning">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span id="dupModalReason">The record you are submitting is very similar to an existing entry.</span>
-                </div>
-
-                <div class="comparison-grid">
-                    <div class="comp-card new-card">
-                        <h4><i class="fa-solid fa-file-import"></i> Incoming Record</h4>
-                        <div class="comp-field"><strong>Name:</strong> <span id="dupIncomingName">-</span></div>
-                        <div class="comp-field"><strong>Email:</strong> <span id="dupIncomingEmail">-</span></div>
-                        <div class="comp-field"><strong>Department:</strong> <span id="dupIncomingDept">-</span></div>
-                    </div>
-
-                    <div class="comp-divider">
-                        <i class="fa-solid fa-arrows-left-right"></i>
-                        <span id="dupSimilarityBadge" class="badge badge-warning">Confidence: 85%</span>
-                    </div>
-
-                    <div class="comp-card existing-card">
-                        <h4><i class="fa-solid fa-database"></i> Existing Candidate</h4>
-                        <div class="comp-field"><strong>ID:</strong> <span id="dupExistingId">-</span></div>
-                        <div class="comp-field"><strong>Name:</strong> <span id="dupExistingName">-</span></div>
-                        <div class="comp-field"><strong>Email:</strong> <span id="dupExistingEmail">-</span></div>
-                        <div class="comp-field"><strong>Department:</strong> <span id="dupExistingDept">-</span></div>
-                    </div>
-                </div>
-
-                <div class="explainability-box" style="margin-top: 16px; padding: 12px; background: rgba(15, 23, 42, 0.5); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-                    <h4 style="font-size: 0.85rem; color: var(--accent-blue); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                        <i class="fa-solid fa-lightbulb"></i> Explainable Signals & Reasons
-                    </h4>
-                    <ul id="dupReasonsList" style="padding-left: 20px; font-size: 0.8rem; color: var(--text-secondary);">
-                        <!-- Injected by JS -->
-                    </ul>
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button id="btnCancelDup" class="btn btn-secondary closeModalBtn">
-                    <i class="fa-solid fa-xmark"></i> Cancel Insertion
-                </button>
-                <button id="btnForceSave" class="btn btn-warning">
-                    <i class="fa-solid fa-check"></i> Save Anyway (Override)
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal 2: Edit Record Modal -->
-    <div id="editModal" class="modal-backdrop hidden">
-        <div class="modal-card">
-            <div class="modal-header">
-                <div class="modal-icon icon-blue">
-                    <i class="fa-solid fa-pen-to-square"></i>
-                </div>
-                <div>
-                    <h3>Edit Record</h3>
-                    <p class="modal-subtitle">Modify entity fields</p>
-                </div>
-                <button class="modal-close closeModalBtn">&times;</button>
-            </div>
-
-            <form id="editForm" novalidate>
+            <form id="formAddRecord" novalidate>
                 <div class="modal-body">
-                    <input type="hidden" id="editRecordId">
-
                     <div class="form-group">
-                        <label for="editName">Full Name</label>
-                        <input type="text" id="editName" required minlength="3">
-                        <span class="form-error" id="errorEditName"></span>
+                        <label class="form-label" for="addName">Full Name <span class="required">*</span></label>
+                        <input type="text" id="addName" class="form-control" placeholder="e.g. Sara Ahmed" required>
+                        <div class="form-error" id="errAddName"></div>
                     </div>
 
                     <div class="form-group">
-                        <label for="editEmail">Email Address</label>
-                        <input type="email" id="editEmail" required>
-                        <span class="form-error" id="errorEditEmail"></span>
+                        <label class="form-label" for="addEmail">Email Address <span class="required">*</span></label>
+                        <input type="email" id="addEmail" class="form-control" placeholder="e.g. sara@example.com" required>
+                        <div class="form-error" id="errAddEmail"></div>
                     </div>
 
                     <div class="form-group">
-                        <label for="editDepartment">Department</label>
-                        <input type="text" id="editDepartment" required>
-                        <span class="form-error" id="errorEditDepartment"></span>
+                        <label class="form-label" for="addDept">Department <span class="required">*</span></label>
+                        <input type="text" id="addDept" class="form-control" placeholder="e.g. Engineering" required>
+                        <div class="form-error" id="errAddDept"></div>
+                    </div>
+
+                    <!-- Live Classification Preview Card -->
+                    <div class="preview-card" id="addPreviewCard" style="display: none;">
+                        <div class="preview-card-title" id="addPreviewTitle">Classification Preview</div>
+                        <div id="addPreviewText"></div>
                     </div>
                 </div>
-
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary closeModalBtn">Cancel</button>
-                    <button type="submit" id="btnSaveEdit" class="btn btn-primary">
-                        <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                    <button type="submit" class="btn btn-primary" id="btnSubmitAdd">
+                        <span>Submit & Verify</span>
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal 3: System Audit Logs Drawer/Modal -->
-    <div id="logsModal" class="modal-backdrop hidden">
-        <div class="modal-card modal-lg">
+    <!-- MODAL 2: Possible Duplicate Warning Inspection Modal -->
+    <div class="modal-backdrop" id="modalDuplicateWarning" role="dialog" aria-modal="true">
+        <div class="modal-container large">
             <div class="modal-header">
-                <div class="modal-icon icon-purple">
-                    <i class="fa-solid fa-clipboard-list"></i>
-                </div>
-                <div>
-                    <h3>System Audit Trail</h3>
-                    <p class="modal-subtitle">Real-time application event logs</p>
-                </div>
-                <button class="modal-close closeModalBtn">&times;</button>
+                <h3 class="modal-title" style="color: var(--color-warning);">Possible Duplicate Detected</h3>
+                <button class="modal-close-btn closeModalBtn">&times;</button>
             </div>
-
             <div class="modal-body">
-                <div class="table-responsive logs-table-wrapper">
-                    <table class="logs-table">
-                        <thead>
-                            <tr>
-                                <th>Timestamp (UTC)</th>
-                                <th>Event Type</th>
-                                <th>Description</th>
-                                <th>Record ID</th>
-                            </tr>
-                        </thead>
-                        <tbody id="logsTableBody">
-                            <!-- Injected by JS -->
-                        </tbody>
-                    </table>
+                <div class="preview-card possible">
+                    <div class="preview-card-title">False Positive Warning</div>
+                    <div id="dupModalMessage">The incoming record is similar to an existing entry in the database.</div>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comp-card">
+                        <div class="comp-card-title">Incoming Record</div>
+                        <div class="comp-row"><strong>Name:</strong> <span id="dupIncName">-</span></div>
+                        <div class="comp-row"><strong>Email:</strong> <span id="dupIncEmail">-</span></div>
+                        <div class="comp-row"><strong>Department:</strong> <span id="dupIncDept">-</span></div>
+                    </div>
+
+                    <div class="comp-card">
+                        <div class="comp-card-title">Existing Match (<span id="dupMatchId">#--</span>)</div>
+                        <div class="comp-row"><strong>Name:</strong> <span id="dupExtName">-</span></div>
+                        <div class="comp-row"><strong>Email:</strong> <span id="dupExtEmail">-</span></div>
+                        <div class="comp-row"><strong>Department:</strong> <span id="dupExtDept">-</span></div>
+                    </div>
+                </div>
+
+                <div class="signals-box">
+                    <div class="signals-title">Explainable Signals & Confidence</div>
+                    <ul class="signals-list" id="dupSignalsList">
+                        <!-- Injected by JS -->
+                    </ul>
                 </div>
             </div>
-
             <div class="modal-footer">
-                <button class="btn btn-secondary closeModalBtn">Close Logs</button>
+                <button class="btn btn-secondary closeModalBtn">Cancel</button>
+                <button class="btn btn-warning" id="btnConfirmForceSave">Save Anyway (Override)</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toastContainer" class="toast-container"></div>
+    <!-- MODAL 3: Edit Record Modal -->
+    <div class="modal-backdrop" id="modalEditRecord" role="dialog" aria-modal="true">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Record</h3>
+                <button class="modal-close-btn closeModalBtn">&times;</button>
+            </div>
+            <form id="formEditRecord" novalidate>
+                <input type="hidden" id="editRecordId">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="editName">Full Name</label>
+                        <input type="text" id="editName" class="form-control" required>
+                        <div class="form-error" id="errEditName"></div>
+                    </div>
 
-    <!-- Custom JavaScript Application Controller -->
+                    <div class="form-group">
+                        <label class="form-label" for="editEmail">Email Address</label>
+                        <input type="email" id="editEmail" class="form-control" required>
+                        <div class="form-error" id="errEditEmail"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="editDept">Department</label>
+                        <input type="text" id="editDept" class="form-control" required>
+                        <div class="form-error" id="errEditDept"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary closeModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- SPA Application Script -->
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
